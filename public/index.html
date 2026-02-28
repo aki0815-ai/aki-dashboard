@@ -3,759 +3,233 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aki Dashboard</title>
+  <title>Aki</title>
   <style>
-    /* ───── Reset & Variables ───── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg:         #0d0f14;
-      --bg2:        #13161f;
-      --bg3:        #1a1e2a;
-      --border:     #252a38;
-      --text:       #e2e8f0;
-      --text-muted: #6b7a99;
-      --accent-a:   #3b82f6;   /* Japan Villas – blue */
-      --accent-b:   #a855f7;   /* アシモト – purple */
-      --accent-c:   #10b981;   /* Aki Chat – emerald */
-      --accent-d:   #f59e0b;   /* Memos – amber */
-      --sidebar-w:  220px;
-      --radius:     12px;
-      --shadow:     0 4px 24px rgba(0,0,0,.45);
+      --bg:        #0d0f14;
+      --bg2:       #13161f;
+      --border:    #1e2333;
+      --text:      #e2e8f0;
+      --muted:     #5a6480;
+      --user-bg:   #1a3a6b;
+      --aki-bg:    #1c1f2a;
+      --radius:    18px;
     }
 
-    html, body { height: 100%; font-family: 'Segoe UI', 'Hiragino Sans', 'Yu Gothic', sans-serif; }
-    body { background: var(--bg); color: var(--text); display: flex; overflow: hidden; }
-
-    /* ───── Scrollbar ───── */
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-
-    /* ───── Sidebar ───── */
-    .sidebar {
-      width: var(--sidebar-w);
-      min-height: 100vh;
-      background: var(--bg2);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
-      transition: transform .25s ease;
-      z-index: 100;
-    }
-
-    .sidebar-logo {
-      padding: 24px 20px 20px;
-      border-bottom: 1px solid var(--border);
-    }
-    .sidebar-logo .logo-text {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -.3px;
-      background: linear-gradient(135deg, #60a5fa, #a78bfa);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .sidebar-logo .logo-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 2px;
-      letter-spacing: .5px;
-    }
-
-    .sidebar-greeting {
-      padding: 16px 20px 12px;
-      border-bottom: 1px solid var(--border);
-    }
-    .sidebar-greeting .name {
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-    .sidebar-greeting .hi {
-      font-size: 15px;
-      font-weight: 600;
-      margin-top: 2px;
-    }
-
-    nav { padding: 12px 0; flex: 1; }
-    nav a {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 20px;
-      font-size: 13.5px;
-      color: var(--text-muted);
-      text-decoration: none;
-      border-radius: 0;
-      transition: color .15s, background .15s;
-      cursor: pointer;
-    }
-    nav a:hover, nav a.active {
+    html, body {
+      height: 100%;
+      font-family: -apple-system, 'Hiragino Sans', 'Yu Gothic', sans-serif;
+      background: var(--bg);
       color: var(--text);
-      background: var(--bg3);
     }
-    nav a.active { border-left: 3px solid var(--accent-a); padding-left: 17px; }
-    nav a .nav-icon { font-size: 16px; width: 20px; text-align: center; }
 
-    .sidebar-footer {
-      padding: 16px 20px;
-      border-top: 1px solid var(--border);
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-    .sidebar-footer .time { font-size: 18px; font-weight: 300; color: var(--text); letter-spacing: 1px; }
-
-    /* ───── Main Content ───── */
-    .main {
-      flex: 1;
+    body {
       display: flex;
       flex-direction: column;
-      overflow: hidden;
+      height: 100dvh;
     }
 
-    .topbar {
-      height: 56px;
+    /* ── Header ── */
+    header {
+      height: 52px;
       background: var(--bg2);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 0 28px;
+      justify-content: center;
       flex-shrink: 0;
     }
-    .topbar-title { font-size: 16px; font-weight: 600; }
-    .topbar-date { font-size: 12px; color: var(--text-muted); }
+    header h1 {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+    }
 
-    .content {
+    /* ── Messages ── */
+    #messages {
       flex: 1;
       overflow-y: auto;
-      padding: 28px;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 20px;
-      align-content: start;
-    }
-
-    /* ───── Cards ───── */
-    .card {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px 22px;
-      box-shadow: var(--shadow);
-      transition: border-color .2s;
-    }
-    .card:hover { border-color: #3a415a; }
-
-    .card-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      margin-bottom: 18px;
-    }
-    .card-title {
-      font-size: 15px;
-      font-weight: 700;
-    }
-    .card-subtitle {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 3px;
-    }
-    .card-badge {
-      font-size: 10px;
-      padding: 3px 8px;
-      border-radius: 20px;
-      font-weight: 600;
-      letter-spacing: .4px;
-    }
-    .badge-blue   { background: rgba(59,130,246,.15); color: #60a5fa; }
-    .badge-purple { background: rgba(168,85,247,.15); color: #c084fc; }
-    .badge-green  { background: rgba(16,185,129,.15); color: #34d399; }
-    .badge-amber  { background: rgba(245,158,11,.15); color: #fbbf24; }
-
-    /* Accent top border */
-    .card-a { border-top: 3px solid var(--accent-a); }
-    .card-b { border-top: 3px solid var(--accent-b); }
-    .card-c { border-top: 3px solid var(--accent-c); }
-    .card-d { border-top: 3px solid var(--accent-d); }
-
-    /* ───── Stat Grid ───── */
-    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .stat-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
-
-    .stat-item {
-      background: var(--bg3);
-      border-radius: 8px;
-      padding: 12px 14px;
-    }
-    .stat-label {
-      font-size: 10px;
-      color: var(--text-muted);
-      letter-spacing: .3px;
-      text-transform: uppercase;
-    }
-    .stat-value {
-      font-size: 22px;
-      font-weight: 700;
-      margin: 4px 0 2px;
-      line-height: 1;
-    }
-    .stat-sub {
-      font-size: 10px;
-      color: var(--text-muted);
-    }
-    .val-blue   { color: #60a5fa; }
-    .val-purple { color: #c084fc; }
-    .val-green  { color: #34d399; }
-    .val-amber  { color: #fbbf24; }
-
-    /* ───── Progress Bar ───── */
-    .progress-wrap { margin-top: 16px; }
-    .progress-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-    .progress-bar {
-      height: 6px;
-      background: var(--bg3);
-      border-radius: 3px;
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      border-radius: 3px;
-      transition: width .6s ease;
-    }
-    .fill-blue   { background: linear-gradient(90deg, #2563eb, #60a5fa); }
-    .fill-purple { background: linear-gradient(90deg, #7c3aed, #c084fc); }
-
-    /* ───── Aki Chat Card ───── */
-    .chat-card { grid-column: span 1; }
-
-    .chat-preview {
-      background: var(--bg3);
-      border-radius: 8px;
-      padding: 14px;
-      margin-bottom: 14px;
-      min-height: 80px;
+      padding: 20px 16px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-    }
-    .chat-bubble {
-      max-width: 85%;
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      line-height: 1.45;
-    }
-    .bubble-in {
-      background: var(--bg2);
-      color: var(--text);
-      align-self: flex-start;
-      border-bottom-left-radius: 2px;
-    }
-    .bubble-out {
-      background: linear-gradient(135deg, #059669, #10b981);
-      color: #fff;
-      align-self: flex-end;
-      border-bottom-right-radius: 2px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 9px 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      border: none;
-      text-decoration: none;
-      transition: opacity .15s, transform .1s;
-    }
-    .btn:hover { opacity: .85; transform: translateY(-1px); }
-    .btn:active { transform: translateY(0); }
-    .btn-green { background: linear-gradient(135deg, #059669, #10b981); color: #fff; width: 100%; justify-content: center; }
-    .btn-blue  { background: linear-gradient(135deg, #1d4ed8, #3b82f6); color: #fff; }
-    .btn-sm    { padding: 6px 12px; font-size: 12px; }
-
-    /* ───── Memo Card ───── */
-    .memo-card { grid-column: span 2; }
-    @media (max-width: 900px) { .memo-card { grid-column: span 1; } }
-
-    .memo-input-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .memo-input {
-      flex: 1;
-      background: var(--bg3);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-family: inherit;
-      outline: none;
-      transition: border-color .15s;
-    }
-    .memo-input:focus { border-color: var(--accent-d); }
-
-    .memo-list { display: flex; flex-direction: column; gap: 8px; }
-    .memo-item {
-      background: var(--bg3);
-      border-radius: 8px;
-      padding: 10px 14px;
-      display: flex;
-      align-items: flex-start;
       gap: 10px;
-      font-size: 13px;
-      line-height: 1.5;
-      animation: fadeIn .25s ease;
     }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 
-    .memo-item-text { flex: 1; }
-    .memo-item-time { font-size: 10px; color: var(--text-muted); white-space: nowrap; margin-top: 2px; }
-    .memo-delete {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      cursor: pointer;
+    #messages::-webkit-scrollbar { width: 4px; }
+    #messages::-webkit-scrollbar-track { background: transparent; }
+    #messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .msg {
+      display: flex;
+      max-width: 72%;
+    }
+    .msg.user { align-self: flex-end; }
+    .msg.aki  { align-self: flex-start; }
+
+    .bubble {
+      padding: 10px 14px;
+      border-radius: var(--radius);
       font-size: 15px;
-      padding: 0 2px;
-      opacity: .5;
-      transition: opacity .15s, color .15s;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .msg.user .bubble {
+      background: var(--user-bg);
+      color: #cfe0ff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.aki .bubble {
+      background: var(--aki-bg);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .typing .bubble {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* ── Input bar ── */
+    #input-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
       flex-shrink: 0;
     }
-    .memo-delete:hover { opacity: 1; color: #f87171; }
 
-    /* ───── Section Headers (inside content) ───── */
-    .section-heading {
-      grid-column: 1 / -1;
+    #msg-input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 22px;
+      padding: 10px 16px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      resize: none;
+      max-height: 120px;
+      line-height: 1.4;
+      transition: border-color 0.15s;
+    }
+    #msg-input:focus { border-color: #2a4a8a; }
+    #msg-input::placeholder { color: var(--muted); }
+
+    #send-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #1d4ed8;
+      border: none;
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-      padding-bottom: 4px;
-      border-bottom: 1px solid var(--border);
-      margin-top: 4px;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s, transform 0.1s;
     }
-
-    /* ───── Hamburger (mobile) ───── */
-    .hamburger {
-      display: none;
-      background: none;
-      border: none;
-      color: var(--text);
-      font-size: 22px;
-      cursor: pointer;
-      margin-right: 12px;
-    }
-
-    /* ───── Status dot ───── */
-    .status-dot {
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      display: inline-block;
-      margin-right: 4px;
-      vertical-align: middle;
-    }
-    .dot-green { background: #10b981; box-shadow: 0 0 6px #10b981; animation: pulse 2s infinite; }
-    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
-
-    /* ───── Responsive ───── */
-    @media (max-width: 700px) {
-      .sidebar {
-        position: fixed;
-        top: 0; left: 0; bottom: 0;
-        transform: translateX(-100%);
-      }
-      .sidebar.open { transform: translateX(0); }
-      .hamburger { display: block; }
-      .content { padding: 16px; gap: 14px; }
-      .stat-grid.cols-3 { grid-template-columns: 1fr 1fr; }
-    }
+    #send-btn:hover { background: #2563eb; }
+    #send-btn:active { transform: scale(0.92); }
+    #send-btn:disabled { background: #1e2333; color: var(--muted); cursor: default; }
   </style>
 </head>
 <body>
 
-<!-- ───── Sidebar ───── -->
-<aside class="sidebar" id="sidebar">
-  <div class="sidebar-logo">
-    <div class="logo-text">Aki Dashboard</div>
-    <div class="logo-sub">Business Operations Hub</div>
+<header>
+  <h1>Aki 🌟</h1>
+</header>
+
+<div id="messages">
+  <div class="msg aki">
+    <div class="bubble">こんにちは！何かお手伝いできることはありますか？</div>
   </div>
+</div>
 
-  <div class="sidebar-greeting">
-    <div class="name">ようこそ, Yoshito さん</div>
-    <div class="hi" id="greeting-text">おはようございます</div>
-  </div>
-
-  <nav>
-    <a href="#" class="active" onclick="scrollTo('overview')">
-      <span class="nav-icon">⊞</span> Overview
-    </a>
-    <a href="#" onclick="scrollTo('japan-villas')">
-      <span class="nav-icon">🏡</span> Japan Villas
-    </a>
-    <a href="#" onclick="scrollTo('ashimoto')">
-      <span class="nav-icon">🎬</span> アシモト
-    </a>
-    <a href="#" onclick="scrollTo('aki-chat')">
-      <span class="nav-icon">💬</span> Aki Chat
-    </a>
-    <a href="#" onclick="scrollTo('memos')">
-      <span class="nav-icon">📝</span> メモ
-    </a>
-  </nav>
-
-  <div class="sidebar-footer">
-    <div class="time" id="clock">--:--</div>
-    <div style="margin-top:3px">Japan Standard Time</div>
-  </div>
-</aside>
-
-<!-- ───── Main ───── -->
-<div class="main">
-  <header class="topbar">
-    <div style="display:flex;align-items:center">
-      <button class="hamburger" id="hamburger">☰</button>
-      <span class="topbar-title">📊 Dashboard Overview</span>
-    </div>
-    <span class="topbar-date" id="topbar-date"></span>
-  </header>
-
-  <div class="content" id="content">
-
-    <!-- ── JAPAN VILLAS ── -->
-    <div class="section-heading" id="japan-villas">
-      🏡 Japan Villas &nbsp;—&nbsp; 民泊運用代行
-    </div>
-
-    <div class="card card-a">
-      <div class="card-header">
-        <div>
-          <div class="card-title">物件パフォーマンス</div>
-          <div class="card-subtitle">Property Performance</div>
-        </div>
-        <span class="card-badge badge-blue">稼働中</span>
-      </div>
-
-      <div class="stat-grid cols-3">
-        <div class="stat-item">
-          <div class="stat-label">物件数 / Properties</div>
-          <div class="stat-value val-blue">12</div>
-          <div class="stat-sub">+2 今月</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-label">稼働率 / Occupancy</div>
-          <div class="stat-value val-blue">78%</div>
-          <div class="stat-sub">先月比 +5%</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-label">今月の収益 / Revenue</div>
-          <div class="stat-value val-blue" style="font-size:17px">¥1.24M</div>
-          <div class="stat-sub">目標達成率 82%</div>
-        </div>
-      </div>
-
-      <div class="progress-wrap">
-        <div class="progress-label">
-          <span>月次収益目標 ¥1.5M</span>
-          <span>82%</span>
-        </div>
-        <div class="progress-bar">
-          <div class="progress-fill fill-blue" style="width:82%"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card card-a">
-      <div class="card-header">
-        <div>
-          <div class="card-title">予約状況</div>
-          <div class="card-subtitle">Booking Status</div>
-        </div>
-        <span class="card-badge badge-blue"><span class="status-dot dot-green"></span>Live</span>
-      </div>
-
-      <div class="stat-grid">
-        <div class="stat-item">
-          <div class="stat-label">今週の予約 / This Week</div>
-          <div class="stat-value val-blue">34</div>
-          <div class="stat-sub">チェックイン</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-label">平均泊数 / Avg Nights</div>
-          <div class="stat-value val-blue">3.2</div>
-          <div class="stat-sub">泊 / stay</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-label">レビュー評価 / Rating</div>
-          <div class="stat-value val-blue">4.8</div>
-          <div class="stat-sub">★★★★★</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-label">問い合わせ / Inquiries</div>
-          <div class="stat-value val-blue">7</div>
-          <div class="stat-sub">未対応</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ── アシモト ── -->
-    <div class="section-heading" id="ashimoto">
-      🎬 株式会社アシモト &nbsp;—&nbsp; YouTube制作
-    </div>
-
-    <div class="card card-b">
-      <div class="card-header">
-        <div>
-          <div class="card-title">案件ステータス</div>
-          <div class="card-subtitle">Project Status</div>
-        </div>
-        <span class="card-badge badge-purple">進行中</span>
-      </div>
-
-      <div class="stat-grid cols-3">
-        <div class="stat-item">
-          <div class="stat-label">進行中案件 / Active</div>
-          <div class="stat-value val-purple">8</div>
-          <div class="stat-sub">案件</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-label">今月売上 / Revenue</div>
-          <div class="stat-value val-purple" style="font-size:17px">¥3.6M</div>
-          <div class="stat-sub">目標比 120%</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-label">新規問い合わせ</div>
-          <div class="stat-value val-purple">5</div>
-          <div class="stat-sub">今月</div>
-        </div>
-      </div>
-
-      <div class="progress-wrap">
-        <div class="progress-label">
-          <span>月次売上目標 ¥3M</span>
-          <span>120% 達成 🎉</span>
-        </div>
-        <div class="progress-bar">
-          <div class="progress-fill fill-purple" style="width:100%"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card card-b">
-      <div class="card-header">
-        <div>
-          <div class="card-title">制作パイプライン</div>
-          <div class="card-subtitle">Production Pipeline</div>
-        </div>
-      </div>
-
-      <div class="stat-grid">
-        <div class="stat-item">
-          <div class="stat-label">撮影待ち / Pre-prod</div>
-          <div class="stat-value val-purple">3</div>
-          <div class="stat-sub">案件</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-label">編集中 / Editing</div>
-          <div class="stat-value val-purple">4</div>
-          <div class="stat-sub">案件</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-label">納品済 / Delivered</div>
-          <div class="stat-value val-purple">11</div>
-          <div class="stat-sub">今月</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-label">チームメンバー</div>
-          <div class="stat-value val-purple">6</div>
-          <div class="stat-sub">名</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ── AKI CHAT ── -->
-    <div class="section-heading" id="aki-chat">
-      💬 Aki Chat &nbsp;—&nbsp; AI アシスタント
-    </div>
-
-    <div class="card card-c chat-card">
-      <div class="card-header">
-        <div>
-          <div class="card-title">Aki Chat</div>
-          <div class="card-subtitle">Powered by OpenClaw AI</div>
-        </div>
-        <span class="card-badge badge-green"><span class="status-dot dot-green"></span>Online</span>
-      </div>
-
-      <div class="chat-preview">
-        <div class="chat-bubble bubble-in">
-          こんにちは、Yoshito さん！今日も一緒に頑張りましょう 🌟
-        </div>
-        <div class="chat-bubble bubble-out">
-          Japan Villasの今月の収益を教えて
-        </div>
-        <div class="chat-bubble bubble-in">
-          今月の収益は ¥1,240,000 です。目標の82%を達成しています。残り¥260,000で目標達成です！
-        </div>
-      </div>
-
-      <a href="https://chat.openclaw.ai" target="_blank" rel="noopener" class="btn btn-green">
-        💬 Aki Chat を開く &nbsp;→
-      </a>
-    </div>
-
-    <!-- ── MEMOS ── -->
-    <div class="section-heading" id="memos">
-      📝 メモ &nbsp;—&nbsp; Quick Notes
-    </div>
-
-    <div class="card card-d memo-card">
-      <div class="card-header">
-        <div>
-          <div class="card-title">メモ</div>
-          <div class="card-subtitle">Quick notes &amp; reminders</div>
-        </div>
-        <span class="card-badge badge-amber" id="memo-count">0 件</span>
-      </div>
-
-      <div class="memo-input-row">
-        <input
-          class="memo-input"
-          id="memo-input"
-          type="text"
-          placeholder="新しいメモを追加... (Enterで保存)"
-          maxlength="300"
-        />
-        <button class="btn btn-blue btn-sm" onclick="addMemo()">＋ 追加</button>
-      </div>
-
-      <div class="memo-list" id="memo-list"></div>
-    </div>
-
-  </div><!-- /content -->
-</div><!-- /main -->
-
-<!-- Overlay for mobile sidebar -->
-<div id="overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99" onclick="closeSidebar()"></div>
+<div id="input-bar">
+  <textarea
+    id="msg-input"
+    rows="1"
+    placeholder="メッセージを入力..."
+    autofocus
+  ></textarea>
+  <button id="send-btn" title="送信">↑</button>
+</div>
 
 <script>
-  // ───── Clock & Date ─────
-  function updateClock() {
-    const now = new Date();
-    const jst = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Tokyo' }));
-    document.getElementById('clock').textContent =
-      jst.getHours().toString().padStart(2,'0') + ':' +
-      jst.getMinutes().toString().padStart(2,'0');
+  const messages = document.getElementById('messages');
+  const input = document.getElementById('msg-input');
+  const sendBtn = document.getElementById('send-btn');
 
-    const h = jst.getHours();
-    let greet = h < 5 ? 'お疲れ様です' : h < 11 ? 'おはようございます' : h < 17 ? 'こんにちは' : 'こんばんは';
-    document.getElementById('greeting-text').textContent = greet;
-
-    document.getElementById('topbar-date').textContent =
-      jst.toLocaleDateString('ja-JP', { year:'numeric', month:'long', day:'numeric', weekday:'short' }) + ' (JST)';
-  }
-  updateClock();
-  setInterval(updateClock, 10000);
-
-  // ───── Mobile Sidebar ─────
-  document.getElementById('hamburger').addEventListener('click', () => {
-    document.getElementById('sidebar').classList.toggle('open');
-    document.getElementById('overlay').style.display =
-      document.getElementById('sidebar').classList.contains('open') ? 'block' : 'none';
-  });
-  function closeSidebar() {
-    document.getElementById('sidebar').classList.remove('open');
-    document.getElementById('overlay').style.display = 'none';
+  function scrollToBottom() {
+    messages.scrollTop = messages.scrollHeight;
   }
 
-  // ───── Nav active state ─────
-  document.querySelectorAll('nav a').forEach(a => {
-    a.addEventListener('click', function(e) {
-      e.preventDefault();
-      document.querySelectorAll('nav a').forEach(x => x.classList.remove('active'));
-      this.classList.add('active');
-    });
-  });
-
-  // ───── Memos ─────
-  async function loadMemos() {
-    try {
-      const res = await fetch('/api/notes');
-      const notes = await res.json();
-      renderMemos(notes);
-    } catch(e) { console.error(e); }
+  function appendMessage(role, text) {
+    const div = document.createElement('div');
+    div.className = 'msg ' + role;
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.textContent = text;
+    div.appendChild(bubble);
+    messages.appendChild(div);
+    scrollToBottom();
+    return div;
   }
 
-  function renderMemos(notes) {
-    const list = document.getElementById('memo-list');
-    document.getElementById('memo-count').textContent = notes.length + ' 件';
-    list.innerHTML = notes.map(n => `
-      <div class="memo-item" data-id="${n.id}">
-        <div style="flex:1">
-          <div class="memo-item-text">${escHtml(n.text)}</div>
-          <div class="memo-item-time">${fmtTime(n.createdAt)}</div>
-        </div>
-        <button class="memo-delete" onclick="deleteMemo(${n.id})" title="削除">✕</button>
-      </div>
-    `).join('');
-  }
-
-  async function addMemo() {
-    const input = document.getElementById('memo-input');
+  async function sendMessage() {
     const text = input.value.trim();
     if (!text) return;
+
     input.value = '';
+    input.style.height = 'auto';
+    sendBtn.disabled = true;
+
+    appendMessage('user', text);
+
+    const typing = appendMessage('aki typing', '入力中...');
+
     try {
-      await fetch('/api/notes', {
+      const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text })
+        body: JSON.stringify({ message: text })
       });
-      loadMemos();
-    } catch(e) { console.error(e); }
+      const data = await res.json();
+      typing.remove();
+      appendMessage('aki', data.reply || 'エラーが発生しました。');
+    } catch (e) {
+      typing.remove();
+      appendMessage('aki', '接続エラーが発生しました。');
+    } finally {
+      sendBtn.disabled = false;
+      input.focus();
+    }
   }
 
-  async function deleteMemo(id) {
-    try {
-      await fetch('/api/notes/' + id, { method: 'DELETE' });
-      loadMemos();
-    } catch(e) { console.error(e); }
-  }
+  sendBtn.addEventListener('click', sendMessage);
 
-  document.getElementById('memo-input').addEventListener('keydown', e => {
-    if (e.key === 'Enter') addMemo();
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
   });
 
-  function escHtml(s) {
-    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  }
-
-  function fmtTime(iso) {
-    const d = new Date(iso);
-    return d.toLocaleDateString('ja-JP', { month:'short', day:'numeric' }) + ' ' +
-           d.toLocaleTimeString('ja-JP', { hour:'2-digit', minute:'2-digit' });
-  }
-
-  // Init
-  loadMemos();
+  // Auto-resize textarea
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+  });
 </script>
 </body>
 </html>
