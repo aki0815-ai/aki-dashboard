@@ -1,0 +1,13 @@
+{
+  "name": "aki-dashboard",
+  "version": "1.0.0",
+  "description": "Aki Dashboard for Yoshito - Business Operations Hub",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
